@@ -20,7 +20,7 @@ public final class Countries {
         LABELS.put("ma", "Maroc");
         LABELS.put("snrt", "🇲🇦 SNRT officiel (Al Aoula, Laâyoune…)");
         LABELS.put("my", "📺 Ma playlist");
-        LABELS.put("sport", "⚽ Sport (beIN Sports…)");
+        LABELS.put("sport", "⚽ Sport (beIN Sports, ESPN…)");
         LABELS.put("kids_ar", "🧸 Dessins animés - Arabe (MBC 3, Majid…)");
         LABELS.put("kids_fr", "🧸 Dessins animés - Français");
         LABELS.put("kids_en", "🧸 Dessins animés - Anglais");
