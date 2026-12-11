@@ -3,6 +3,9 @@
 Appli simple : choisir un pays (Maroc en premier), rechercher une chaîne, regarder.
 Compatible Android 5.0+ donc **Android 9 inclus**. Fonctionne aussi sur **box / Android TV** à la télécommande : liste des chaînes à gauche, lecteur à droite.
 
+## Ma playlist
+Bouton « Ma playlist » : collez le lien M3U de votre liste (abonnement légal, etc.). Il est mémorisé et rechargé à chaque lancement ; les chaînes apparaissent dans « Ma playlist » du menu.
+
 ## Commandes télécommande
 - Haut/Bas/Gauche/Droite : naviguer. **OK** sur une chaîne : la lancer. **OK** de nouveau : plein écran.
 - En plein écran : **Haut/Bas** ou **CH+/CH-** = chaîne suivante/précédente, **OK** ou **Retour** = quitter le plein écran.

@@ -1,5 +1,6 @@
 package com.arabtv.app;
 
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.OptIn;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
@@ -67,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView status;
     private ListView listView;
     private Button btnFull;
+    private Button btnPlaylist;
 
     private final Map<String, List<Channel>> byCountry = new HashMap<>();
     private final List<Channel> shown = new ArrayList<>();
@@ -95,6 +98,7 @@ public class MainActivity extends AppCompatActivity {
         status = findViewById(R.id.status);
         listView = findViewById(R.id.list);
         btnFull = findViewById(R.id.btnFull);
+        btnPlaylist = findViewById(R.id.btnPlaylist);
 
         player = new ExoPlayer.Builder(this).build();
         playerView.setPlayer(player);
@@ -165,11 +169,86 @@ public class MainActivity extends AppCompatActivity {
             if (fullscreen) exitFullscreen(); else enterFullscreen();
         });
 
+        btnPlaylist.setOnClickListener(v -> askPlaylistUrl());
+
         loadBundled();
         refreshList();
         refreshFromNetwork();
+        String saved = getSharedPreferences("arabtv", MODE_PRIVATE).getString("playlist_url", "");
+        if (!saved.isEmpty()) loadPlaylist(saved, false);
         applyLayout();
         listView.requestFocus();
+    }
+
+    /** Boîte de dialogue : saisir / effacer le lien de la playlist personnelle. */
+    private void askPlaylistUrl() {
+        final SharedPreferences sp = getSharedPreferences("arabtv", MODE_PRIVATE);
+        final EditText input = new EditText(this);
+        input.setHint("https://… .m3u");
+        input.setSingleLine(true);
+        input.setText(sp.getString("playlist_url", ""));
+        new AlertDialog.Builder(this)
+                .setTitle("Ma playlist")
+                .setMessage("Collez le lien (M3U / M3U8) de votre liste de chaînes.")
+                .setView(input)
+                .setPositiveButton("Charger", (d, w) -> {
+                    String url = input.getText().toString().trim();
+                    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                        Toast.makeText(this, "Le lien doit commencer par http:// ou https://",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    sp.edit().putString("playlist_url", url).apply();
+                    loadPlaylist(url, true);
+                })
+                .setNeutralButton("Effacer", (d, w) -> {
+                    sp.edit().remove("playlist_url").apply();
+                    byCountry.put("my", new ArrayList<Channel>());
+                    refreshList();
+                    Toast.makeText(this, "Playlist effacée", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Annuler", null)
+                .show();
+    }
+
+    /** Télécharge la playlist personnelle en arrière-plan et l'affiche dans « Ma playlist ». */
+    private void loadPlaylist(final String url, final boolean select) {
+        if (select) Toast.makeText(this, "Chargement de la playlist…", Toast.LENGTH_SHORT).show();
+        io.execute(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", DEFAULT_UA);
+                if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+                final List<Channel> list;
+                try (InputStream in = c.getInputStream()) {
+                    list = M3uParser.parse(in, "my");
+                }
+                ui.post(() -> {
+                    byCountry.put("my", list);
+                    if (select) {
+                        int i = codes.indexOf("my");
+                        if (i >= 0) spinner.setSelection(i);
+                    }
+                    refreshList();
+                    if (select) {
+                        Toast.makeText(this, list.isEmpty()
+                                ? "Aucune chaîne trouvée dans ce lien"
+                                : list.size() + " chaînes chargées", Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                if (select) {
+                    ui.post(() -> Toast.makeText(this,
+                            "Impossible de charger la playlist (lien ou connexion)",
+                            Toast.LENGTH_LONG).show());
+                }
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        });
     }
 
     /** Charge les playlists embarquées dans l'appli (la liste s'affiche même sans internet). */
