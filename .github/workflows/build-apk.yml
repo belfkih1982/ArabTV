@@ -30,3 +30,8 @@ jobs:
         with:
           name: ArabTV-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cinema-apk
+          path: films/build/outputs/apk/debug/*.apk

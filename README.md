@@ -24,3 +24,7 @@ Bouton « Ma playlist » : collez le lien M3U de votre liste (abonnement légal,
 
 ## Méthode 2 : Android Studio
 Ouvrez ce dossier dans Android Studio > Build > Build APK(s). L'APK est dans `app/build/outputs/apk/debug/`.
+
+## Application « Cinéma » (module `films`)
+Seconde appli du dépôt (box TV + smartphone) : films du domaine public (catalogue Internet Archive, collection « feature_films »), classés par **langue** (arabe / français / anglais) et par **catégorie** (comédie, drame, action, horreur, science-fiction, policier, western, romance, animation, documentaire, famille, guerre/histoire, musical). Recherche par titre. Lecteur plein écran avec sous-titres : choix de la langue préférée (arabe / français / anglais / aucun) en haut de l'écran, bouton « CC » dans le lecteur. Les sous-titres ne sont proposés que si le film en possède.
+Compilation : le même workflow produit deux artefacts, `ArabTV-apk` et `Cinema-apk`.
