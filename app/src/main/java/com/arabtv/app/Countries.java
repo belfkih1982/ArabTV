@@ -9,10 +9,19 @@ public final class Countries {
 
     public static final String ALL = "all";
 
+    /** Catégories (et non des pays) : listes embarquées, non mises à jour depuis internet. */
+    public static boolean isCategory(String code) {
+        return code.equals("sport") || code.startsWith("kids_");
+    }
+
     public static final Map<String, String> LABELS = new LinkedHashMap<>();
 
     static {
         LABELS.put("ma", "Maroc");
+        LABELS.put("sport", "⚽ Sport (beIN Sports…)");
+        LABELS.put("kids_ar", "🧸 Dessins animés - Arabe (MBC 3, Majid…)");
+        LABELS.put("kids_fr", "🧸 Dessins animés - Français");
+        LABELS.put("kids_en", "🧸 Dessins animés - Anglais");
         LABELS.put("dz", "Algérie");
         LABELS.put("tn", "Tunisie");
         LABELS.put("eg", "Égypte");

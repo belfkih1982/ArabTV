@@ -187,7 +187,7 @@ public class MainActivity extends AppCompatActivity {
     /** Met à jour les listes depuis internet en arrière-plan. */
     private void refreshFromNetwork() {
         for (final String code : codes) {
-            if (Countries.ALL.equals(code)) continue;
+            if (Countries.ALL.equals(code) || Countries.isCategory(code)) continue;
             io.execute(() -> {
                 HttpURLConnection c = null;
                 try {
@@ -220,6 +220,7 @@ public class MainActivity extends AppCompatActivity {
         shown.clear();
         if (Countries.ALL.equals(currentCode)) {
             for (String code : codes) {
+                if (Countries.isCategory(code)) continue;   // évite les doublons
                 addMatching(byCountry.get(code), q);
             }
         } else {

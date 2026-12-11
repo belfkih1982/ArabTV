@@ -8,7 +8,7 @@ Compatible Android 5.0+ donc **Android 9 inclus**. Fonctionne aussi sur **box / 
 - En plein écran : **Haut/Bas** ou **CH+/CH-** = chaîne suivante/précédente, **OK** ou **Retour** = quitter le plein écran.
 
 
-- ~450 chaînes embarquées (listes publiques iptv-org), mises à jour automatiquement au lancement si internet est disponible.
+- ~450 chaînes de pays embarquées + catégories Sport (beIN Sports disponibles en listes publiques) et Dessins animés (arabe, français, anglais) (listes publiques iptv-org), mises à jour automatiquement au lancement si internet est disponible.
 - Lecteur : Media3 ExoPlayer (HLS / DASH).
 - Les flux gratuits sont gérés par leurs diffuseurs : certains peuvent être coupés ou limités géographiquement.
 
