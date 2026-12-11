@@ -11,13 +11,14 @@ public final class Countries {
 
     /** Catégories (et non des pays) : listes embarquées, non mises à jour depuis internet. */
     public static boolean isCategory(String code) {
-        return code.equals("my") || code.equals("sport") || code.startsWith("kids_");
+        return code.equals("snrt") || code.equals("my") || code.equals("sport") || code.startsWith("kids_");
     }
 
     public static final Map<String, String> LABELS = new LinkedHashMap<>();
 
     static {
         LABELS.put("ma", "Maroc");
+        LABELS.put("snrt", "🇲🇦 SNRT officiel (Al Aoula, Laâyoune…)");
         LABELS.put("my", "📺 Ma playlist");
         LABELS.put("sport", "⚽ Sport (beIN Sports…)");
         LABELS.put("kids_ar", "🧸 Dessins animés - Arabe (MBC 3, Majid…)");

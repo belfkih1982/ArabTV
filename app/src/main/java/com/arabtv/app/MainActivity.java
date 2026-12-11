@@ -11,6 +11,10 @@ import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -61,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ExoPlayer player;
     private PlayerView playerView;
+    private WebView webView;
     private LinearLayout root;
     private FrameLayout playerBox;
     private View panel;
@@ -92,6 +97,15 @@ public class MainActivity extends AppCompatActivity {
         root = findViewById(R.id.root);
         playerBox = findViewById(R.id.playerBox);
         playerView = findViewById(R.id.playerView);
+        webView = findViewById(R.id.webView);
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setUserAgentString(DEFAULT_UA);
+        webView.setBackgroundColor(0xFF000000);
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
         panel = findViewById(R.id.panel);
         spinner = findViewById(R.id.spinner);
         search = findViewById(R.id.search);
@@ -321,6 +335,20 @@ public class MainActivity extends AppCompatActivity {
         current = c;
         lastError = false;
         status.setText("Chargement : " + c.name + " …");
+        if (c.url.contains("easybroadcast.io")) {
+            // Lecteur officiel (page web) : affiché dans la WebView
+            player.stop();
+            playerView.setVisibility(View.GONE);
+            webView.setVisibility(View.VISIBLE);
+            Map<String, String> h = new HashMap<>();
+            h.put("Referer", "https://snrtlive.ma/");
+            webView.loadUrl(c.url, h);
+            status.setText("▶ " + c.name + "  —  OK : plein écran");
+            return;
+        }
+        webView.loadUrl("about:blank");
+        webView.setVisibility(View.GONE);
+        playerView.setVisibility(View.VISIBLE);
         Map<String, String> headers = new HashMap<>();
         if (c.referrer != null) headers.put("Referer", c.referrer);
         DefaultHttpDataSource.Factory factory = new DefaultHttpDataSource.Factory()
@@ -471,8 +499,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        if (webView != null) webView.onResume();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
+        if (webView != null) webView.onPause();
         if (player != null) player.pause();
     }
 
@@ -480,6 +515,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         io.shutdownNow();
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
         if (player != null) {
             player.release();
             player = null;
