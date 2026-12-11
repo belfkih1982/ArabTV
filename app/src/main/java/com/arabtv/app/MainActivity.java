@@ -2,6 +2,7 @@ package com.arabtv.app;
 
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
@@ -73,7 +74,10 @@ public class MainActivity extends AppCompatActivity {
     private EditText search;
     private TextView status;
     private ListView listView;
-    private Button btnFull;
+    private View btnFull;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCb;
+    private boolean lastLandscape;
     private Button btnPlaylist;
 
     private final Map<String, List<Channel>> byCountry = new HashMap<>();
@@ -105,7 +109,22 @@ public class MainActivity extends AppCompatActivity {
         ws.setUserAgentString(DEFAULT_UA);
         webView.setBackgroundColor(0xFF000000);
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onShowCustomView(View v, CustomViewCallback cb) {
+                if (customView != null) { cb.onCustomViewHidden(); return; }
+                customView = v;
+                customCb = cb;
+                ((ViewGroup) getWindow().getDecorView()).addView(v,
+                        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT));
+            }
+
+            @Override
+            public void onHideCustomView() {
+                hideCustomView();
+            }
+        });
         panel = findViewById(R.id.panel);
         spinner = findViewById(R.id.spinner);
         search = findViewById(R.id.search);
@@ -184,6 +203,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnPlaylist.setOnClickListener(v -> askPlaylistUrl());
+
+        lastLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
 
         loadBundled();
         refreshList();
@@ -383,7 +405,7 @@ public class MainActivity extends AppCompatActivity {
     private void enterFullscreen() {
         fullscreen = true;
         if (getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         }
         applyLayout();
     }
@@ -398,6 +420,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        // Téléphone : tourner en paysage = plein écran, en portrait = retour à la liste
+        boolean land = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (land != lastLandscape) {
+            lastLandscape = land;
+            if (!isTv() && current != null) fullscreen = land;
+        }
         applyLayout();
     }
 
@@ -488,10 +516,26 @@ public class MainActivity extends AppCompatActivity {
         return super.dispatchKeyEvent(e);
     }
 
+    private boolean isTv() {
+        int type = getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK;
+        return type == Configuration.UI_MODE_TYPE_TELEVISION
+                || !getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
+    }
+
+    private void hideCustomView() {
+        if (customView == null) return;
+        ((ViewGroup) getWindow().getDecorView()).removeView(customView);
+        customView = null;
+        if (customCb != null) customCb.onCustomViewHidden();
+        customCb = null;
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (fullscreen) {
+        if (customView != null) {
+            hideCustomView();
+        } else if (fullscreen) {
             exitFullscreen();
         } else {
             super.onBackPressed();
