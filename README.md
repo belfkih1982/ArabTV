@@ -28,3 +28,6 @@ Ouvrez ce dossier dans Android Studio > Build > Build APK(s). L'APK est dans `ap
 ## Application « Cinéma » (module `films`)
 Seconde appli du dépôt (box TV + smartphone) : films du domaine public (catalogue Internet Archive, collection « feature_films »), classés par **langue** (arabe / français / anglais) et par **catégorie** (comédie, drame, action, horreur, science-fiction, policier, western, romance, animation, documentaire, famille, guerre/histoire, musical). Recherche par titre. Lecteur plein écran avec sous-titres : choix de la langue préférée (arabe / français / anglais / aucun) en haut de l'écran, bouton « CC » dans le lecteur. Les sous-titres ne sont proposés que si le film en possède.
 Compilation : le même workflow produit deux artefacts, `ArabTV-apk` et `Cinema-apk`.
+
+## Liste importée « Monde »
+Entrée « 🌍 Monde (liste importée) » : environ 1 850 chaînes du monde entier, classées par pays/thème (chaînes arabes d'abord) ; le pays est indiqué entre crochets devant le nom, la recherche fonctionne dessus (ex. « [Italy] »). Retirés à l'import : chaînes israéliennes, films à la demande (VOD), liens YouTube/Twitch non lisibles et doublons.
